@@ -97,7 +97,10 @@ there's nothing to configure — the Ollama/RAG side has no platform-specific
 dependencies at all. CPU-only machines work, just slower.
 
 On Linux, see **[docs/arch-setup.md](docs/arch-setup.md)** for a from-scratch
-setup (system packages, NVIDIA driver, Ollama as a systemd service).
+setup (system packages, NVIDIA driver, Ollama as a systemd service). If
+`cargo build`/`make dev` fails looking for `webkit2gtk-4.1`, that doc's
+Troubleshooting section also covers the package conflicts and mirror lag
+that can come up installing it on a system that's behind on updates.
 
 ### Microphone (push-to-talk)
 

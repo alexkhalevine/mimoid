@@ -10,6 +10,19 @@ Everything below assumes a working `sudo` and an up-to-date system:
 sudo pacman -Syu
 ```
 
+Run this for real, even if the box has been sitting for a while — installing
+`webkit2gtk-4.1` on a system that's behind on updates (in particular, one
+that predates the `gcc-libs` → `libgcc`/`libstdc++`/`libatomic` split) can
+fail with a `failed to commit transaction (conflicting files)` error. See
+Troubleshooting below if `pacman -Syu` itself won't complete.
+
+If this system has btrfs + snapper (Omarchy's default), it's worth a
+snapshot first since a stale system can need a fairly large upgrade:
+
+```sh
+sudo snapper -c root create --description "pre-mimoid-setup" --userdata "important=yes"
+```
+
 ## 1. Build toolchain and Tauri's system dependencies
 
 Tauri renders through WebKitGTK on Linux, which is the one genuinely
@@ -165,6 +178,26 @@ realistic full install lands around 15–20 GB:
 **`pkg-config` can't find `webkit2gtk-4.1` during `cargo build`** — the
 package is missing, or you have the 4.0 series. Tauri v2 wants 4.1:
 `sudo pacman -S webkit2gtk-4.1`.
+
+**`pacman -S webkit2gtk-4.1` fails with `failed to commit transaction
+(conflicting files)` against `libatomic`/`libgcc`/`libstdc++`** — the system
+was behind on updates from before `gcc-libs` split into those three
+packages, so pacman won't transfer ownership of the files outside a full
+transaction. Run a full upgrade instead of installing the one package:
+`sudo pacman -Syu`, then retry `webkit2gtk-4.1`.
+
+**`pacman -Syu` refuses with `installing libcap (X) breaks dependency
+'libcap=Y' required by lib32-libcap`** — the `multilib` mirror hasn't
+rebuilt `lib32-libcap` against the new `core/libcap` yet (a repo lag
+between `core` and `multilib`, not something wrong locally). Skip it for
+this run: `sudo pacman -Syu --ignore libcap`, then retry
+`webkit2gtk-4.1`. Drop the `--ignore` next time you upgrade once the
+mirrors have caught up.
+
+**A package download 404s, or fails with `Exceeded the maximum allowed file
+size`** — the mirror's database is briefly ahead of its file sync (seen on
+`stable-mirror.omarchy.org`). Force a fresh database sync and retry:
+`sudo pacman -Syy` then the same install command again.
 
 **The window is blank, or rendering is broken** — WebKitGTK's DMA-BUF
 renderer misbehaves on some drivers. Try
