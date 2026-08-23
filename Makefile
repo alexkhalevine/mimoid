@@ -12,7 +12,8 @@ install: $(SIDECAR_VENV)
 
 $(SIDECAR_VENV):
 	python3 -m venv $(SIDECAR_VENV)
-	$(SIDECAR_VENV)/bin/pip install -q -r sidecar/requirements.txt
+	@echo "Installing sidecar dependencies (first run downloads PyTorch + coqui-tts -- this can take several minutes, longer on Linux/NVIDIA where pip pulls the full CUDA build)..."
+	$(SIDECAR_VENV)/bin/pip install -r sidecar/requirements.txt
 
 # Run the sidecar standalone (with hot reload) when iterating on it in isolation.
 sidecar-dev: $(SIDECAR_VENV)
