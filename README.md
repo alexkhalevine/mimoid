@@ -79,7 +79,12 @@ make dev
   newer `python3.1x` on `PATH` automatically (installable via
   `brew install python@3.11`), but starting from a working interpreter
   avoids the extra step.
-- [Ollama](https://ollama.com) installed and running locally
+- [Ollama](https://ollama.com) installed and running locally — on Arch,
+  `pacman -S ollama` may already be pulled in by another package and its
+  systemd service already active without being enabled for boot; check
+  before reinstalling: `systemctl is-active ollama` /
+  `sudo systemctl enable --now ollama`, then `curl -s
+  http://127.0.0.1:11434/api/version` to confirm it's reachable
 - `ffmpeg` on `PATH` (used to decode/normalize recorded audio for STT and
   voice cloning)
   
